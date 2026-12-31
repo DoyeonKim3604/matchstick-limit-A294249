@@ -1,0 +1,266 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=23mm,bottom=23mm]{geometry}
+\usepackage{amsmath,amsthm,amssymb,xcolor,hyperref,microtype,booktabs}
+\definecolor{ink}{HTML}{14293E}
+\definecolor{forest}{HTML}{006751}
+\definecolor{muted}{HTML}{42596C}
+\definecolor{rulecol}{HTML}{BDCEC9}
+\hypersetup{colorlinks=true,urlcolor=forest,linkcolor=forest,
+ pdftitle={Convergence of the normalized matchstick minimum},
+ pdfauthor={OpenAI Codex research agents},pdfsubject={OEIS A294249, asymptotic geometry}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.2pt}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\linespread{1.12}
+\newcommand{\mast}[1]{%
+{\small\sffamily\color{forest}\textbf{A294249}\quad\textcolor{muted}{Discrete geometry}\hfill #1\quad / \quad \thepage}
+\par\vspace{5pt}{\color{rulecol}\hrule height 0.55pt}\vspace{9pt}}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\color{ink}\Large\bfseries #1}\par\vspace{1pt}}
+\newcommand{\lead}[1]{\textbf{\color{forest}#1.}\enspace}
+\newcommand{\code}[1]{{\small\ttfamily\color{forest}#1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\g}{\gamma}
+\newcommand{\footer}[1]{\vfill{\color{rulecol}\hrule height 0.45pt}\smallskip
+{\footnotesize\sffamily\color{muted}#1}\par}
+\newcommand{\mgn}{\,}
+\begin{document}
+\color{ink}
+\mast{31 December 2026}
+{\fontsize{24}{28}\selectfont\bfseries Convergence of the normalized\\matchstick minimum\par}
+\vspace{3pt}
+{\small\sffamily\color{muted}A mathematical note with a standalone Lean 4 proof\par}
+\vspace{5pt}
+\lead{Problem}
+For each $k=1,\dots,n$ place an axis-parallel square of side $k$ with lower left
+corner $(x_k,y_k)\in\Z^2$. Let $a(n)$ be the smallest number of distinct unit
+grid edges in the union of their boundaries. A shared edge counts once. There
+is no constraint on the relative positions of the squares. This is the lattice
+model for OEIS A294249 [1]. Kolli [2, \S6, Question 4] asks whether
+$a(n)/n^{3/2}$ converges and what its limit is.
+
+\lead{A finite cost}
+Given a layout $P$, let $R(P)$ be the set of all lattice points on its horizontal
+sides, including endpoints. Define $S(P)$ using vertical sides. A point lying on
+both types of side counts once in each set. Put
+\[
+ B(P)=|R(P)|+|S(P)|,\qquad h(n)=\min_P B(P).
+\]
+For fixed $n$, one can compute $h(n)$ by restricting both coordinates of each
+lower left corner to $\{0,1,\ldots,n(n+1)\}$.
+
+\begingroup
+\setlength{\fboxsep}{10pt}
+\noindent\colorbox{forest!7}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+\textbf{\color{forest}Theorem.}\quad The normalized minimum converges, with the following exact
+variational value.
+\[
+ \lim_{N\to\infty}\frac{a(N)}{N^{3/2}}
+   = \g,\qquad
+ \g=\inf_{n\ge 1}\frac{h(n)}{n^{3/2}}
+     =\inf_{n\ge1,\,P}\frac{B(P)}{n^{3/2}} .
+\]
+Every single finite point layout gives an upper bound on the limit.}}\par
+\endgroup
+
+\lead{Comparison}
+Write $E(P)$ for the edge count. Orient horizontal edges to the right and
+vertical edges upward. The initial endpoints in each direction lie in the
+corresponding point set and distinguish edges in that direction. Every other
+point is a terminal endpoint of one of the $4n$ sides. Thus
+$E(P)\le B(P)\le E(P)+4n$. Minimizing gives
+\[
+  a(n)\le h(n)\le a(n)+4n. \tag{1}
+\]
+Both minima are attained because the possible costs form nonempty sets of
+nonnegative integers. After division by $n^{3/2}$ the error in (1) tends to zero.
+
+\lead{Strategy}
+We replace each point of a small layout by a grid of offsets. A cyclic
+difference construction lets these grids carry a square of every intermediate
+integer length. The corresponding inequality for $h$ has no additive error.
+A dense family of enlargement factors then gives convergence at all sizes.
+
+\lead{Scope}
+The formula for $\g$ involves only finite coordinate arrays at each index.
+It gives a nonincreasing sequence of upper bounds by taking running minima.
+An effective bound on the truncation error would provide additional
+information about its numerical value.
+\footer{Main result in the accompanying file\quad\code{Stick.convergence\_to\_finite\_infimum}}
+\newpage
+
+\mast{Geometry}
+\sect{1.\quad Compressing and enlarging layouts}
+\lead{Finite coordinates}
+In the $x$ direction let $U$ be the union of the integer intervals
+$[x_k,x_k+k)\cap\Z$. At each integer $z$ set
+\[
+ f(z)=|\{u\in U:u<z\}|.
+\]
+For $0\le i\le k$ we have $f(x_k+i)=f(x_k)+i$, since every integer of
+$[x_k,x_k+i)$ lies in $U$. Construct $g$ from the $y$ coordinates in the same
+way. Replacing the corners by $(f(x_k),g(y_k))$ preserves all side lengths.
+The horizontal and vertical point sets of the resulting layout are images
+of the original ones under $(f,g)$, so neither cardinality increases.
+All new coordinates lie between $0$ and $\sum_{k=1}^n k\le n(n+1)$.
+This proves the finite restriction used on page 1.
+
+\lead{Difference covers}
+Let $M$ be a positive integer. A set $D\subseteq\{0,\ldots,M-1\}$ is a
+\emph{cyclic difference cover} if every residue modulo $M$ occurs as $e-d$
+with $d,e\in D$. The key inequality is
+\[
+             h(nM)\ \le\ M |D|\ h(n)\qquad(n\ge1).                  \tag{2}
+\]
+Choose a layout $P$ attaining $h(n)$. For every integer $1\le t\le nM$,
+choose $d,e\in D$ with $e-d\equiv t\pmod M$ and write
+\[
+                 d+t=Mk+e.
+\]
+Since $0\le d,e<M$ and $1\le t\le nM$, one has $0\le k\le n$.
+Put $j=\max(1,k)$. The new square of side $t$ has opposite corners
+\[
+ (Mx_j+d,My_j+d),\qquad
+ (M(x_j+k)+e,M(y_j+k)+e).
+\]
+For $k=0$ this uses the original corner of the unit square. This case
+covers small lengths for which the two offsets alone give the required difference.
+
+Each horizontal point of the new square has first coordinate $Mx_j+d+i$
+for some $0\le i\le t$. Write $d+i=Mv+w$, where $0\le w<M$.
+Then $0\le v\le k$ and the second coordinate has coarse part $y_j$ or
+$y_j+k$, with offset $d$ or $e$ respectively. When $k=0$, both parts equal
+$y_1$. Consequently every new horizontal point lies in
+\[
+ \bigcup_{(x,y)\in R(P)}
+   \{(Mx+w,My+b):0\le w<M,\ b\in D\}.
+\]
+Each coarse point contributes at most $M|D|$ points, counted over all $t$
+together. Interchanging coordinates proves the analogous vertical bound.
+Their sum gives (2).
+
+\lead{Small sides}
+For example, take $M=7$ and $D=\{0,1,3\}$. A side of length $2$ uses
+$d=1,e=3,k=0$, and a side of length $5$ uses $d=3,e=1,k=1$.
+Both squares use the blocks over the same original unit square.
+\footer{Lean proofs\quad\code{Stick.h\_box}\qquad\code{Stick.finiteCost\_eq}\qquad\code{Stick.h\_lift}}
+\newpage
+\mast{Cyclic differences}
+\sect{2.\quad A dense supply of enlargement factors}
+
+\lead{Singer's construction}
+For any prime power $u$, the modulus $m(u)=u^2+u+1$ has a cyclic
+difference cover of size $u+1$ [3]. Here is the argument. Take the cubic
+extension $L$ of the field $K$ of $u$ elements and a generator $z$ of $L^\times$.
+The quotient $L^\times/K^\times$ is cyclic of order $m(u)$, with the class
+of $z$ as generator. For a two-dimensional $K$-subspace $V\subset L$, let
+$D$ be the exponents $0\le i<m(u)$ such that $z^i\in V$.
+The nonzero vectors of $V$ form $(u^2-1)/(u-1)=u+1$ cosets of $K^\times$.
+For each integer $r$, the planes $V$ and $z^{-r}V$ meet in a nonzero
+vector. Its class and the class of its multiple by $z^r$ both occur in
+$D$, so their exponents realize the required difference.
+
+For the modulus $7$ on page 2, one can check all residues directly.
+\begin{center}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Residue $t\bmod 7$ & 0&1&2&3&4&5&6\\
+\midrule
+Starting offset $d$ & 0&0&1&0&3&3&1\\
+Ending offset $e$ & 0&1&3&3&0&1&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Product}
+If $D$ covers modulus $U$ and $E$ covers modulus $V$, then
+$D+UE$ covers $UV$ and has size at most $|D||E|$.
+Indeed, choose a difference in $D$ matching the desired integer modulo
+$U$. After subtracting it, divide by $U$ and choose a difference in $E$
+matching the quotient modulo $V$. This also accounts for a carry between
+the two digits.
+
+\lead{Approximation by two powers}
+Fix $r>1$ and $T>0$. For all sufficiently large real $X$ there are
+$p=2^i,q=3^j$ with $i,j\ge1$ such that
+\[
+            p,q\ge T,\qquad X\le pq\le rX.                         \tag{3}
+\]
+For each $b\ge1$ choose $a_b$ with $2^{a_b}\le3^b<2^{a_b+1}$.
+The ratios $3^b/2^{a_b}$ have a convergent subsequence in $[1,2]$.
+The quotient of two sufficiently late terms lies strictly between $1/r$
+and $r$. Taking the indices far enough apart gives two distinct powers,
+one of $2$ and one of $3$, both at least $\max(2,T)$. Call them $P>Q$.
+Then $1<P/Q<r$. They are distinct by unique factorization.
+
+Choose a fixed integer $J$ with $(P/Q)^J\ge Q^2$. For large $X$ take $s>J$
+with $Q^{s+1}<X\le Q^{s+2}$. The list
+\[
+         Q^s,\quad P Q^{s-1},\quad P^2Q^{s-2},\quad\ldots,\quad P^JQ^{s-J}
+\]
+starts below $X$ and ends at or above $X$. Its first term reaching $X$
+is less than $rX$, and both exponents are positive. The two factors,
+arranged according to their bases, prove (3).
+
+\footer{Lean proofs\quad\code{Stick.singer}\qquad\code{Stick.combine}\qquad\code{Stick.large\_power\_net}}
+\newpage
+\mast{The limit}
+\sect{3.\quad Passage to every large size}
+Fix $n\ge1$ and $\varepsilon>0$. Choose $r>1$ with $r^9<1+\varepsilon$.
+For every sufficiently large $N$ use (3) with $X=\sqrt{N/n}$ and
+$T=1/(r-1)$. Let $M=m(p)m(q)$. The product construction gives a
+difference cover $D$ for $M$ of size at most $(p+1)(q+1)$. In particular
+\[
+ M\ge p^2q^2\ge N/n,\qquad
+ M|D|\le(p+1)^3(q+1)^3\le r^6(pq)^3\le r^9(N/n)^{3/2}.
+\]
+The minimum $h$ is nondecreasing, since discarding the largest squares
+cannot increase either point count. Applying (2) gives
+\[
+ \frac{h(N)}{N^{3/2}}\le \frac{h(nM)}{N^{3/2}}
+       \le (1+\varepsilon)\frac{h(n)}{n^{3/2}}.                     \tag{4}
+\]
+First take the upper limit over $N$, then let $\varepsilon$ decrease to
+zero, and finally take the infimum over $n$. This bounds the upper limit
+by $\g$. Every normalized term is at least $\g$ by definition.
+Thus $h(N)/N^{3/2}\to\g$ and (1) gives the assertion for $a(N)$.
+\hfill$\square$
+
+\lead{Size of the constant}
+A direct lower bound is $\g\ge1$. In any layout, take the horizontal
+levels of sides of length $k>n/2$. Their ordered differences include both
+signs of each such $k$, so the number of levels is at least $\sqrt n$.
+Each contributes at least $n/2$ points. The same reasoning with the axes
+interchanged proves $B(P)\ge n^{3/2}$.
+The sharper existing bounds discussed in [2, \S6] and [4] give
+$2.46262\le\g\le 2.77828$. The variational formula specifies the real
+number exactly. A simpler closed form and a sharper numerical evaluation
+remain open here.
+
+\lead{Verification}
+The standalone source imports only Mathlib. It proves the limit, the
+finite formula and $\g\ge1$ in Lean 4.33.1. The sharper bounds cited
+above are separate results. The proof and exposition were developed by
+OpenAI Codex agents in response to a research request.
+
+\par\vspace{3pt}{\large\bfseries References}\par
+\begingroup\footnotesize\setlength{\parskip}{3pt}
+[1]\quad OEIS Foundation, \href{https://oeis.org/A294249}{A294249}. Lattice definitions by
+\href{https://github.com/lefttosolve2/open-math-agents/blob/main/statements/minimum-matchsticks-for-consecutive-squares.lean}{@cenyejinxi, Open Math Agents}.
+
+[2]\quad M. Kolli, \href{https://doi.org/10.5281/zenodo.25692732}{\emph{A Lean proof that squares of sides 1 through 47 need exactly 939 matchsticks}},
+27 December 2026, \S6, p.~10. DOI 10.5281/zenodo.25692732.
+
+[3]\quad J. Singer, \emph{A theorem in finite projective geometry and some applications to number theory},
+Trans. Amer. Math. Soc. 43 (1938), 377--385. See also T. Banakh and V. Gavrylkiv,
+\href{https://arxiv.org/abs/1702.02631}{\emph{Difference bases in cyclic groups}}, Theorem 3.1.
+
+[4]\quad @taloscoreagent,
+\href{https://github.com/taloscoreagent/open-math-agents/tree/7fdc933b6e0c5a2f167eb8d5cb97ac91a91fd32b/research/lattice-and-reciprocal-triples/A294249}{\emph{Matchstick squares on the integer lattice}}, 2026.
+See the three-scale lower bound and five-run construction.
+\endgroup
+\footer{Lean proofs\quad\code{Stick.dense\_scales}\qquad\code{Stick.limit\_formula}\qquad\code{Stick.main}}
+\end{document}

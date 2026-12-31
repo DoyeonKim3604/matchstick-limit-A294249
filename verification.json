@@ -1,0 +1,26 @@
+{
+  "verifiedUTC": "2026-12-31T11:02:59Z",
+  "file": "MatchstickLimit.lean",
+  "sha256": "437ce82b7b86b348bacc61e5c1d40b74821f6d0ebbb2dea118ebd3daaf086cf9",
+  "lines": 1234,
+  "lean": "Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "checkerExitCode": 0,
+  "imports": [
+    "Mathlib"
+  ],
+  "verifiedDefinitions": [
+    "hEdge",
+    "vEdge",
+    "perimeter",
+    "edgesUsed",
+    "a"
+  ],
+  "dependencyReport": [
+    "'Stick.main' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Stick.matchsticks_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Stick.limit_formula' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Stick.finite_formula' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Stick.convergence_to_finite_infimum' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ]
+}

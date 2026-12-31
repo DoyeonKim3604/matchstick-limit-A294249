@@ -1,0 +1,14 @@
+Matchstick limit for OEIS A294249
+
+The five lattice definitions in MatchstickLimit.lean are adapted from
+statements/minimum-matchsticks-for-consecutive-squares.lean, credited
+to @cenyejinxi, in https://github.com/lefttosolve2/open-math-agents .
+Git blob 16829f5c12722e5d7db9ca59528237df92ba3c09.
+
+Left to Solve (https://lefttosolve.com)
+Copyright 2026 Guillaume Baud and the Left to Solve contributors.
+
+The namespace and noncomputability annotations were adjusted. The
+asymptotic statement and its proof were developed separately.
+The Lean source is distributed under the Apache License, Version 2.0.
+The research note is provided separately from the software license.
